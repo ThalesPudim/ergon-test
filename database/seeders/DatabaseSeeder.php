@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\Post;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,11 +16,20 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // Conta fixa para testar as regras de autor durante o desenvolvimento
+        $me = User::factory()->create([
+            'name' => 'Thales',
+            'email' => 'thales@teste.com',        
         ]);
+
+        $users = User::factory(8)->create();
+
+        // recycle() reaproveita os usuários existentes como autores,
+        // em vez de criar um novo usuário por publicação.
+        Post::factory(15)->recycle($users)->create();
+        Post::factory(3)->closed()->recycle($users)->create();
+
+        Post::factory(2)->create(['user_id' => $me->id]);
     }
+
 }
