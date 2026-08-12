@@ -60,4 +60,43 @@ class Post extends Model
             ->where('user_id', '!=', $this->user_id)
             ->exists();
     }
+
+
+    /**
+     * Registra ou atualiza a interação de um usuário com a publicação.
+     *
+     * Comportamento definido para troca de voto: clicar no voto que já
+     * está ativo remove o voto e mantém apenas o acompanhamento; clicar
+     * no voto oposto troca. Um usuário nunca tem mais de um registro
+     * nesta publicação — a unicidade é garantida por índice no banco.
+    */
+
+    public function registerInteraction(User $user, InteractionType $type): void
+    {
+        $current = $this->interactions()
+            ->where('user_id', $user->id)
+            ->first();
+
+        if ($current && $current->type === $type) {
+            $current->delete();
+
+            return;
+        }
+
+        $this->interactions()->updateOrCreate(
+            ['user_id' => $user->id],
+            ['type' => $type],
+        );
+    }
+
+
+    /** Interação do usuário informado, se existir. */
+    public function interactionFor(?User $user): ?Interaction
+    {
+        if(! $user) {
+            return null;
+        }
+        
+        return $this->interactions->firstWhere('user_id', $user->id);
+    }
 }
