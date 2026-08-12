@@ -46,6 +46,32 @@ class Feed extends Component
         $post->registerInteraction(Auth::user(), InteractionType::from($type));
     }
 
+    /**
+     * Encerra a publicação. A regra de quem pode encerrar
+     *  está na PostPolicy, não na interface.
+    */
+    public function close(int $postId): void 
+    {
+        $post = Post::findOrFail($postId);
+
+        $this->authorize('close', $post);
+
+        $post->update(['status' => PostStatus::Closed]);
+    }
+
+    /**
+     * Exclui a publicação. A Policy garante que apenas o autor
+     * exclua, e apenas enquanto não houver interação de outros. 
+    */
+    public function destroy(int $postId): void
+    {
+        $post = Post::findOrFail($postId);
+        
+        $this->authorize('delete', $post);
+
+        $post->delete();
+    }
+
     public function render()
     {
         $posts = Post::query()

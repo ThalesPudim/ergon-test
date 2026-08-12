@@ -69,6 +69,25 @@
                     </button>
                 @endif
             </div>
+            @can('close', $post)
+                <div class="mt-3 pt-3 border-t border-gray-100 flex gap-2">
+                    <button
+                        wire:click="close({{ $post->id }})"
+                        class="text-sm text-gray-600 hover:text-gray-900"
+                    >
+                        Encerrar publicação
+                    </button>
+
+                    @can('delete', $post)
+                        <button
+                            wire:click="destroy({{ $post->id }})"
+                            class="text-sm text-red-600 hover:text-red-800"
+                        >
+                            Excluir
+                        </button>
+                    @endcan
+                </div>
+            @endcan
         </div>
     @empty
         <div class="bg-white rounded-lg shadow p-6 text-center text-gray-500">

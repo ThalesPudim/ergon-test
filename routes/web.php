@@ -12,4 +12,8 @@ Route::view('profile', 'profile')
     ->middleware(['auth'])
     ->name('profile');
 
+Route::view('acompanhadas', 'followed')
+    ->middleware(['auth', 'verified'])
+    ->name('followed');
+
 require __DIR__.'/auth.php';
