@@ -70,7 +70,7 @@
                 @endif
             </div>
             @can('close', $post)
-                <div class="mt-3 pt-3 border-t border-gray-100 flex gap-2">
+                <div class="mt-3 pt-3 border-t border-gray-100 flex items-center gap-3">
                     <button
                         wire:click="close({{ $post->id }})"
                         class="text-sm text-gray-600 hover:text-gray-900"
@@ -79,12 +79,41 @@
                     </button>
 
                     @can('delete', $post)
-                        <button
-                            wire:click="destroy({{ $post->id }})"
-                            class="text-sm text-red-600 hover:text-red-800"
-                        >
-                            Excluir
-                        </button>
+                        {{--
+                            Estado de confirmação tratado no Alpine porque é
+                            puramente visual: não persiste nada e não depende
+                            do servidor. Levar isso ao Livewire custaria uma
+                            requisição só para exibir um aviso.
+                        --}}
+                        <div x-data="{ confirming: false }" class="flex items-center gap-2">
+                            <button
+                                x-show="!confirming"
+                                x-on:click="confirming = true"
+                                class="text-sm text-red-600 hover:text-red-800"
+                            >
+                                Excluir
+                            </button>
+
+                            <template x-if="confirming">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm text-gray-700">Excluir esta publicação?</span>
+
+                                    <button
+                                        wire:click="destroy({{ $post->id }})"
+                                        class="text-sm font-medium text-red-600 hover:text-red-800"
+                                    >
+                                        Sim
+                                    </button>
+
+                                    <button
+                                        x-on:click="confirming = false"
+                                        class="text-sm text-gray-500 hover:text-gray-700"
+                                    >
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
                     @endcan
                 </div>
             @endcan
