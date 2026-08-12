@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 /**
  * Feed central com as publicações abertas.
@@ -17,6 +18,7 @@ class Feed extends Component
 {
 
     use WithPagination;
+    use AuthorizesRequests;
 
     /**
      * Recarrega o feed quando uma publicação é cirada em outro componente.
@@ -37,12 +39,10 @@ class Feed extends Component
     {
         $post = Post::findOrFail($postId);
 
-        if ($post->isClosed()) {
-            session()->flash('error', 'Esta publicação está encerrada.');
+        // Autorização no servidor: mesmo que o botão não apareça
+        // na interface, a ação é barrada aqui.
+        $this->authorize('interact', $post);
 
-            return;
-        }
-        
         $post->registerInteraction(Auth::user(), InteractionType::from($type));
     }
 
