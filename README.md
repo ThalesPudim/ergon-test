@@ -68,6 +68,17 @@ Um atalho útil para não digitar o caminho completo a cada comando:
 alias sail='./vendor/bin/sail'
 ```
 
+Instale as dependências de frontend e compile os assets:
+
+```bash
+sail npm install
+sail npm run build
+```
+
+Este passo é obrigatório antes de executar a aplicação ou os testes. As views usam a diretiva
+`@vite`, que depende do manifest gerado na compilação — sem ele, qualquer página que renderize o
+layout retorna erro.
+
 ## Migrations
 
 ```bash
@@ -104,14 +115,13 @@ interações pela própria interface é mais simples e exercita o fluxo real da 
 
 ```bash
 sail up -d
-sail npm install
-sail npm run dev
 ```
 
 A aplicação fica disponível em `http://localhost`.
 
-O comando `npm run dev` mantém o Vite observando os arquivos e ocupa o terminal — use uma segunda
-aba para os demais comandos. Alternativamente, `sail npm run build` gera os assets uma única vez.
+Durante o desenvolvimento, `sail npm run dev` mantém o Vite observando os arquivos e recompilando a
+cada alteração. Esse comando ocupa o terminal, então use uma segunda aba para os demais comandos.
+Para apenas executar o projeto, o `sail npm run build` feito na instalação já é suficiente.
 
 ## Como executar os testes
 
@@ -129,6 +139,9 @@ Os testes rodam contra um banco MySQL separado (`testing`), configurado no `phpu
 de testar contra MySQL, e não SQLite em memória, é deliberada: as regras mais importantes da
 aplicação dependem de constraints do banco, e testar num engine diferente do de produção poderia
 aprovar um comportamento que quebraria em execução real.
+
+Os testes que renderizam páginas exigem os assets compilados. Se ainda não executou
+`sail npm run build`, faça isso antes.
 
 ## Decisões técnicas
 
